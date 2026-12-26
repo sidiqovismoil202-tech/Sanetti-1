@@ -1,0 +1,6 @@
+{
+  "name": "Sanetti",
+  "description": "Erkaklar ko'ylagi va kurtkasi onlayn do'koni — Sanetti. Karta orqali to'lov, chek yuklash va tezkor buyurtma.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

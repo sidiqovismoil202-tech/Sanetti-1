@@ -1,0 +1,283 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Men's shirt or jacket catalog entry with embedded bounded color variants and per-size inventory counts.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["koylaklar", "kurtkalar"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "price": {
+          "type": "integer",
+          "description": "Price in UZS (so'm)"
+        },
+        "colors": {
+          "type": "array",
+          "description": "Bounded list (1-10) of color variants with name, hex swatch, imageRef/imageUrl, and sizes stock map (S, M, L, XL, XXL)"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "category", "description", "price", "colors", "active", "createdAt", "updatedAt"]
+    },
+    "ProductImage": {
+      "title": "ProductImage",
+      "description": "Compressed product color image stored separately to keep catalog reads compact.",
+      "type": "object",
+      "properties": {
+        "imageDataUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 260000
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/webp", "image/png"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["imageDataUrl", "mimeType", "createdAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public card-to-card transfer info shown during checkout and editable only by admin.",
+      "type": "object",
+      "properties": {
+        "cardNumber": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 24,
+          "pattern": "^[0-9 ]+$"
+        },
+        "cardHolder": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "bankName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "deliveryNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["cardNumber", "cardHolder", "bankName", "deliveryNote", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order containing contact details, selected colors/sizes, totals, and statuses.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 13,
+          "maxLength": 13,
+          "pattern": "^\\+998\\d{9}$"
+        },
+        "customerAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1-20) of line items with productId, productName, category, colorName, size, quantity, unitPrice, lineTotal"
+        },
+        "totalAmount": {
+          "type": "integer"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["tekshirilmoqda", "tasdiqlandi", "rad etildi"]
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["yangi", "tasdiqlandi", "yetkazildi", "bekor qilindi"]
+        },
+        "stockDeducted": {
+          "type": "boolean"
+        },
+        "receiptId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderCode",
+        "customerName",
+        "customerPhone",
+        "customerAddress",
+        "items",
+        "totalAmount",
+        "paymentStatus",
+        "orderStatus",
+        "stockDeducted",
+        "receiptId",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderReceipt": {
+      "title": "OrderReceipt",
+      "description": "Compressed screenshot of customer card-to-card payment receipt, visible only to admin or owning customer.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 280000
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["orderId", "imageDataUrl", "fileName", "ownerUid", "createdAt"]
+    },
+    "SmsLog": {
+      "title": "SmsLog",
+      "description": "Create-once SMS delivery outcome linked to an order, readable only by admin.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["yuborildi", "xato", "sozlanmagan"]
+        },
+        "errorMessage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["orderId", "status", "errorMessage", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admin role mapping document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public menswear catalog (only shirts and jackets)."
+    },
+    "/productImages/{imageId}": {
+      "schema": { "$ref": "#/entities/ProductImage" },
+      "description": "Compressed product variant images stored separately from catalog docs."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Public store card-to-card transfer settings document (doc id: store)."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing PII; strictly restricted to admin or owning authenticated user."
+    },
+    "/orderReceipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/OrderReceipt" },
+      "description": "Customer payment receipt screenshots; strictly restricted to admin or owning authenticated user."
+    },
+    "/smsLogs/{orderId}": {
+      "schema": { "$ref": "#/entities/SmsLog" },
+      "description": "SMS dispatch status/errors visible exclusively to admin."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Explicit admin access control records."
+    }
+  }
+}
